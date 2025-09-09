@@ -3,11 +3,12 @@ var app = express();
 var bodyParser = require("body-parser");
 var mongoose = require("mongoose");
 
-mongoose.set('strictQuery', true); // To suppress Mongoose deprecation warning
-mongoose.connect("mongodb://localhost:27017/Ewaste", {
+// Connect to Local MongoDB
+mongoose.connect("mongodb+srv://ewaste:Prasu123@ewaste.19fwe0j.mongodb.net/Ewaste?retryWrites=true&w=majority", {
   useNewUrlParser: true,
   useUnifiedTopology: true
 });
+
 
 var ip = "127.0.0.1";
 var port = 3000;
@@ -86,24 +87,32 @@ app.get("/reg", (req, res) => res.render("registration"));
 app.post("/employees", async (req, res) => {
   const { username, password, confirm_password, applicant, email } = req.body;
   let error_msg = "";
-  try {
-    const existing = await Employee.findOne({ username });
-    if (existing) {
-      error_msg += "Username Already Exists.\n";
-    }
-    if (password !== confirm_password) error_msg += "Password and Confirm-Password are not same.\n";
-    if (username.length < 8 || password.length < 8) error_msg += "Username/Password should contain at least 8 characters.\n";
-    if (email.length < 8) error_msg += "Email is too short.\n";
 
-    if (error_msg === "") {
-      await Employee.create({ username, password, applicant, email });
-      res.redirect("/");
-    } else {
-      res.render("error", { error_msg });
+  try {
+    // Manual checks before saving
+    if (!username || !password || !confirm_password || !applicant || !email) {
+      error_msg += "All fields are required.\n";
     }
+    if (password !== confirm_password) error_msg += "Password and Confirm Password do not match.\n";
+    if (username && username.length < 8) error_msg += "Username must be at least 8 characters.\n";
+    if (password && password.length < 8) error_msg += "Password must be at least 8 characters.\n";
+    if (email && email.length < 8) error_msg += "Email is too short.\n";
+
+    const existing = await Employee.findOne({ username });
+    if (existing) error_msg += "Username already exists.\n";
+
+    if (error_msg) {
+      return res.render("error", { error_msg });
+    }
+
+    // Save to MongoDB
+    const newEmployee = await Employee.create({ username, password, applicant, email });
+    console.log("New employee registered:", newEmployee.username);
+
+    res.redirect("/"); // Redirect to login page
   } catch (err) {
-    console.log(err);
-    res.status(500).send("Server Error");
+    console.error("Registration Error:", err.message);
+    res.render("error", { error_msg: "Server Error: " + err.message });
   }
 });
 
@@ -227,6 +236,5 @@ app.get("/reports", async (req, res) => {
   res.render("report.ejs", { payments, items });
 });
 
-app.listen(port, ip, () => {
-  console.log("Server has started !");
-});
+const port = process.env.PORT || 3000;
+app.listen(port, () => console.log(`Server running on port ${port}`));
