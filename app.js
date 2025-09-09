@@ -221,6 +221,7 @@ app.get("/payments/:id", async (req, res) => {
   res.render("payment.ejs", { newPayment });
 });
 
+
 app.post("/payments/:id", async (req, res) => {
   const updated = await Payment.findByIdAndUpdate(req.params.id, req.body);
   res.render("done_payment.ejs", { payment: updated });
@@ -238,6 +239,5 @@ app.get("/reports", async (req, res) => {
   res.render("report.ejs", { payments, items });
 });
 
-port = process.env.PORT || 3000; // ✅ no 'const' here
-
-app.listen(port, () => console.log(`Server running on port ${port}`));
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
