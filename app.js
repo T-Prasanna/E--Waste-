@@ -2,12 +2,14 @@ var express = require("express");
 var app = express();
 var bodyParser = require("body-parser");
 var mongoose = require("mongoose");
+require('dotenv').config();
 
 // Connect to Local MongoDB
-mongoose.connect("mongodb+srv://ewaste:Prasu123@ewaste.19fwe0j.mongodb.net/Ewaste?retryWrites=true&w=majority", {
+mongoose.connect(process.env.MONGO_URI, {
   useNewUrlParser: true,
   useUnifiedTopology: true
 });
+
 
 
 var ip = "127.0.0.1";
@@ -236,5 +238,6 @@ app.get("/reports", async (req, res) => {
   res.render("report.ejs", { payments, items });
 });
 
-const port = process.env.PORT || 3000;
+port = process.env.PORT || 3000; // ✅ no 'const' here
+
 app.listen(port, () => console.log(`Server running on port ${port}`));
